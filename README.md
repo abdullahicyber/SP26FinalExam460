@@ -17,13 +17,16 @@
 > per question. Each bullet should be 1-2 sentences max.
 
 - **Why a single shortest-path run from S is not enough:**
-  _Your answer here._
+A single shortest-path run from S only gives the cheapest cost from the entrance to each reachable node. 
+It does not decide which relic chamber should be visited first or last.
 
 - **What decision remains after all inter-location costs are known:**
-  _Your answer here._
+You still need to decide the order in which to visit the relic chambers. 
+Different sequences produce different total costs.
 
 - **Why this requires a search over orders (one sentence):**
-  _Your answer here._
+This requires a search over orders because different relic visit sequences can collect the same relics 
+but produce different total fuel costs.
 
 ---
 

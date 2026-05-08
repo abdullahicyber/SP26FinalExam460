@@ -3,19 +3,19 @@
 **Student Name:** Abdullahi Abdirahman
 **Student ID:** 132839561
 
-> Instructions: Write at least four dated entries. Required entry types are marked below.
-> Two to five sentences per entry is sufficient. Write entries as you go, not all in one
-> sitting. Graders check that entries reflect genuine work across multiple sessions.
-> Delete all blockquotes before submitting.
 
 ---
 
-## Entry 1 – [Date]: Initial Plan
+## Entry 1 – May 7th: Initial Plan
 
-> Required. Write this before writing any code. Describe your plan: what you will
-> implement first, what parts you expect to be difficult, and how you plan to test.
-
-_Your entry here._
+I'm going to start with the run_dijkstra function and the readme tables. 
+That's because everything else in the project depends on getting shortest-path distances first. 
+Once thats done I'll connect the distance table to the route search. 
+My next step will be to get a version of the explore function running. 
+After that I can think about pruning. That's the part I'm most worried about. 
+To test things I'll start with graphs. 
+I know the answers for these so I can check my results. 
+Then I'll move on to the provided tests in the file.
 
 ---
 
