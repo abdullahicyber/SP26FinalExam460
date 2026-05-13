@@ -32,9 +32,19 @@ def explain_problem():
         Your Part 1 README answers, written as a string.
         Must match what you wrote in README Part 1.
 
-    TODO
     """
-    return "TODO"
+    return""""
+        - Why a single shortest-path run from S is not enough:
+          A single Dijkstra run from S only gives the cheapest cost from the entrance
+          to every node; it says nothing about which relic chamber should be visited first or last.
+        - What decision remains after all inter-location costs are known:
+          We still must decide *the order* in which to visit the k relic chambers—different
+          sequences yield different total fuel costs.
+        - Why this requires a search over orders (one sentence):
+          Different relic-visit sequences can collect the same relics but incur different
+          total fuel, so the algorithm must search the space of possible orders to find
+          the minimum.
+    """
 
 
 # =============================================================================
@@ -56,7 +66,11 @@ def select_sources(spawn, relics, exit_node):
 
     TODO
     """
-    pass
+    src = set()
+    src.add(spawn) # Starting with S
+    for r in relics:
+        src.add(r)  # Add the relics
+    return list(src)
 
 
 def run_dijkstra(graph, source):
@@ -75,7 +89,29 @@ def run_dijkstra(graph, source):
 
     TODO
     """
-    pass
+    dist = {v: float('inf') for v in graph}
+    dist[source] = 0
+
+
+    pq = [(0, source)]
+    visited = set()
+
+    while pq:
+        cost_u, u = heapq.heappop(pq)
+
+        # Skip it if completed
+        if u in visited:
+            continue
+        visited.add(u)
+
+        # Relax neighbours
+        for v, w in graph.get(u, []):
+            new_cost = cost_u + w
+            if new_cost < dist[v]:
+                dist[v] = new_cost
+                heapq.heappush(pq, (new_cost, v))
+
+    return dist
 
 
 def precompute_distances(graph, spawn, relics, exit_node):
@@ -95,7 +131,12 @@ def precompute_distances(graph, spawn, relics, exit_node):
 
     TODO
     """
-    pass
+    # outer key = source and inner key = destination
+    dist_table = {}
+    for src in select_sources(spawn, relics, exit_node):
+        dist_table[src] = run_dijkstra(graph, src)
+
+    return dist_table
 
 
 # =============================================================================
@@ -112,7 +153,24 @@ def dijkstra_invariant_check():
 
     TODO
     """
-    return "TODO"
+    return """
+- **For nodes already finalized (in S):**
+Once a vertex is removed from the priority queue and placed in visited its current cost equals the true minimum distance and that value is permanent
+
+- **For nodes not yet finalized (not in S):**
+The cost stored for any remaining vertex is only the best estimate found via paths whose path were finalized and that means it could change
+
+- **Initialization : why the invariant holds before iteration 1:**
+At the start dist[source] is set to 0 and every other dist value is inf and S is empty so the invariant is true for all vertices.
+
+- **Maintenance : why finalizing the min-dist node is always correct:**
+Because edge weights are nonnegative and no future path through unvisited nodes can produce a shorter route to it so it is safe to finalize.
+
+- **Termination : what the invariant guarantees when the algorithm ends:**
+When the queue is empty every reachable node has been finalized, so every dist[v] holds the true shortest path cost from the source.
+
+If the distances are wrong the route planner will make decisions based on incorrect fuel costs and may choose a suboptimal route instead of the true minimum cost path.
+"""
 
 
 # =============================================================================
@@ -277,6 +335,7 @@ def _run_tests():
     print("  Test 5 passed  explanation functions are non-empty")
 
     print("\nAll provided tests passed.")
+
 
 
 if __name__ == "__main__":

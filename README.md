@@ -37,37 +37,34 @@ but produce different total fuel costs.
 > List the source node types as a bullet list. For each, one-line reason.
 
 | Source Node Type | Why it is a source |
-|---|---|
-| _node type_ | _one-line reason_ |
-| _node type_ | _one-line reason_ |
+|------------------|---|
+| Start Node       |We need cheapest distances from S to each relic |
+| Each relic node     |We need cheapest distances from each relic to every other relic |
 
 ### Part 2b: Distance Storage
 
 > Fill in the table. No prose required.
 
-| Property | Your answer |
-|---|---|
-| Data structure name | |
-| What the keys represent | |
-| What the values represent | |
-| Lookup time complexity | |
-| Why O(1) lookup is possible | |
+| Property | Your answer                                                                           |
+|---|---------------------------------------------------------------------------------------|
+| Data structure name | A 2d dictionary                                                                       |
+| What the keys represent | The keys represent the source nodes and the destination nodes                         |
+| What the values represent | A dictionary mapping every destination node to its minimum fuel cost from that source |
+| Lookup time complexity | O_1                                                                                   |
+| Why O(1) lookup is possible | Both dictionary layers use Python hash tables giving constant-time lookup             |
 
 ### Part 2c: Precomputation Complexity
 
 > State the total complexity and show the arithmetic. Two to three lines max.
 
-- **Number of Dijkstra runs:** _your answer_
-- **Cost per run:** _your answer_
-- **Total complexity:** _your answer_
-- **Justification (one line):** _your answer_
+- **Number of Dijkstra runs:** k + 1 (one from S and one from each of the k relics)
+- **Cost per run:** O(m log n)
+- **Total complexity:** O((k + 1) · m log n)
+- **Justification (one line):** : We call Dijkstra once for every source node and since each call scans all m edges we mulitpy the cost per run by the runs
 
 ---
 
 ## Part 3: Algorithm Correctness
-
-> Document your understanding of why Dijkstra produces correct distances.
-> Bullet points and short sentences throughout. No paragraphs.
 
 ### Part 3a: What the Invariant Means
 
@@ -75,29 +72,29 @@ but produce different total fuel costs.
 > Do not copy the invariant text from the spec.
 
 - **For nodes already finalized (in S):**
-  _Your answer here._
+Once a vertex is removed from the priority queue and placed in visited its current cost equals the true minimum distance and that value is permanent
 
 - **For nodes not yet finalized (not in S):**
-  _Your answer here._
+The cost stored for any remaining vertex is only the best estimate found via paths whose intermediate nodes were finalized and that means it could change
 
 ### Part 3b: Why Each Phase Holds
 
 > One to two bullets per phase. Maintenance must mention nonnegative edge weights.
 
 - **Initialization : why the invariant holds before iteration 1:**
-  _Your answer here._
+At the start dist[source] is set to 0 and every other dist value is inf and S is empty so the invariant is true for all vertices.
 
 - **Maintenance : why finalizing the min-dist node is always correct:**
-  _Your answer here._
+Because edge weights are nonnegative and no future path through unvisited nodes can produce a shorter route to it so it is safe to finalize.
 
 - **Termination : what the invariant guarantees when the algorithm ends:**
-  _Your answer here._
+When the queue is empty every reachable node has been finalized, so every dist[v] holds the true shortest path cost from the source.
 
 ### Part 3c: Why This Matters for the Route Planner
 
 > One sentence connecting correct distances to correct routing decisions.
 
-_Your answer here._
+If the distances are wrong the route planner will make decisions based on incorrect fuel costs and may choose a suboptimal route instead of the true minimum cost path.
 
 ---
 
