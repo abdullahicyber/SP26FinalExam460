@@ -21,8 +21,6 @@ Then I'll move on to the provided tests in the file.
 
 ## Entry 2 – May 12: Exit node as a source
 
-> Required. At least one entry must describe a bug, wrong assumption, or design change
-> you encountered. Describe what went wrong and how you resolved it.
 
 I finished part 2 and 3. Also I included exit_node as a source in select_sources because I thought 
 I needed distances from every important node and because it was a parameter in the function. 
@@ -41,10 +39,7 @@ but that wasn't cutting enough branches.
 I changed it to use min_to_next and min_to_exit to get a better lower bound. 
 I also added a check for infinity so the function stops early if a branch can never reach a valid solution.
 
-## Entry 4 – [Date]: Post-Implementation Reflection
-
-> Required. Written after your implementation is complete. Describe what you would
-> change or improve given more time.
+## Entry 4 – 5/14: Post-Implementation Reflection
 
 If I had more time I would want to measure how much fuel the pruning actually saves compared to a greedy approach. 
 Right now I know the optimal solution beats greedy in cases like the spec example, 
@@ -53,8 +48,6 @@ but I never tested how big that difference gets on larger graphs with more relic
 ---
 
 ## Final Entry – 5/14: Time Estimate
-
-> Required. Estimate minutes spent per part. Honesty is expected; accuracy is not graded.
 
 | Part | Estimated Hours |
 |---|-----------------|
