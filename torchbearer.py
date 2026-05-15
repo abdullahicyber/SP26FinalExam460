@@ -2,8 +2,8 @@
 CS 460 – Algorithms: Final Programming Assignment
 The Torchbearer
 
-Student Name: ___________________________
-Student ID:   ___________________________
+Student Name: Abdullahi Abdirahman
+Student ID:   132839561
 
 INSTRUCTIONS
 ------------
@@ -33,7 +33,7 @@ def explain_problem():
         Must match what you wrote in README Part 1.
 
     """
-    return""""
+    return"""
         - Why a single shortest-path run from S is not enough:
           A single Dijkstra run from S only gives the cheapest cost from the entrance
           to every node; it says nothing about which relic chamber should be visited first or last.
@@ -104,7 +104,7 @@ def run_dijkstra(graph, source):
             continue
         visited.add(u)
 
-        # Relax neighbours
+        # Relax neighbors
         for v, w in graph.get(u, []):
             new_cost = cost_u + w
             if new_cost < dist[v]:
@@ -187,7 +187,18 @@ def explain_search():
 
     TODO
     """
-    return "TODO"
+    return """
+     **The failure mode:** A greedy algorithm will always choose the next unvisited relic as the next step 
+but a locally cheap first step may force expensive later steps which increases the overall cost.
+- **Counter-example setup:** Using the example from the assignment: S to B costs 1, S to C costs 2, S to D costs 2. From B, 
+reaching C costs 100 but reaching D costs 1
+- **What greedy picks:** Greedy picks B first since it is the cheapest at this point, but then must travel B to C at cost 100 to collect 
+C making the total far higher.
+- **What optimal picks:** The optimal route S to B to D to C to T costs only 4 by visiting relics in an order that avoids the expensive B to C edge.
+- **Why greedy loses:** Greedy only looks one step ahead so it can't see that picking the nearest relic now may force a very expensive edge later in the route.
+The algorithm must consider every possible order of visiting the relic chambers because the overall minimum fuel route depends on the entire sequence not just on choosing the locally cheapest next relic.
+
+    """
 
 
 # =============================================================================
@@ -214,7 +225,14 @@ def find_optimal_route(dist_table, spawn, relics, exit_node):
 
     TODO
     """
-    pass
+    best = [float('inf'), []]
+
+    relics_remaining = set(relics)
+    relics_visited_order = []
+
+    _explore(dist_table, spawn, relics_remaining, relics_visited_order,0, exit_node, best)
+
+    return (best[0], best[1])
 
 
 def _explore(dist_table, current_loc, relics_remaining, relics_visited_order,
@@ -246,7 +264,51 @@ def _explore(dist_table, current_loc, relics_remaining, relics_visited_order,
     explaining why it is safe (cannot skip the optimal solution).
     This comment is graded.
     """
-    pass
+    if not relics_remaining:
+        final_leg = dist_table[current_loc].get(exit_node, float('inf'))
+        total_cost = cost_so_far + final_leg
+        if total_cost < best[0]:
+            best[0] = total_cost
+            best[1] = relics_visited_order.copy()
+        return
+
+    # Pruning
+    min_to_next = min(
+        dist_table[current_loc].get(r, float('inf'))
+        for r in relics_remaining
+    )
+    min_to_exit = min(
+        dist_table[r].get(exit_node, float('inf'))
+        for r in relics_remaining
+    )
+
+    # If either is inf this branch can never reach a valid solution
+    if min_to_next == float('inf') or min_to_exit == float('inf'):
+        return
+
+    lower_bound = cost_so_far + min_to_next + min_to_exit
+
+    # Safe to prune here because the lower bound uses real shortest path distances
+    # so it never overestimates. If this branch can't beat best[0] even in the best
+    # case then it won't have the optimal solution so we can skip it.
+    if lower_bound >= best[0]:
+        return
+
+
+    for r in list(relics_remaining):
+        leg = dist_table[current_loc].get(r, float('inf'))
+        if leg == float('inf'):
+            continue  # unreachable relic
+
+        relics_remaining.remove(r)
+        relics_visited_order.append(r)
+
+        _explore(dist_table, r, relics_remaining, relics_visited_order,
+                 cost_so_far + leg, exit_node, best)
+
+        # Backtracking
+        relics_visited_order.pop()
+        relics_remaining.add(r)
 
 
 # =============================================================================
@@ -270,7 +332,9 @@ def solve(graph, spawn, relics, exit_node):
 
     TODO
     """
-    pass
+    dist_table = precompute_distances(graph, spawn, relics, exit_node)
+
+    return find_optimal_route(dist_table, spawn, relics, exit_node)
 
 
 # =============================================================================

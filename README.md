@@ -1,7 +1,7 @@
 # The Torchbearer
 
-**Student Name:** ___________________________
-**Student ID:** ___________________________
+**Student Name:** Abdullahi Abdirahman
+**Student ID:** 132839561
 **Course:** CS 460 – Algorithms | Spring 2026
 
 > This README is your project documentation. Write it the way a developer would document
@@ -105,17 +105,20 @@ If the distances are wrong the route planner will make decisions based on incorr
 > State the failure mode. Then give a concrete counter-example using specific node names
 > or costs (you may use the illustration example from the spec). Three to five bullets.
 
-- **The failure mode:** _Your answer here._
-- **Counter-example setup:** _Your answer here._
-- **What greedy picks:** _Your answer here._
-- **What optimal picks:** _Your answer here._
-- **Why greedy loses:** _Your answer here._
+- **The failure mode:** A greedy algorithm will always choose the next unvisited relic as the next step 
+but a locally cheap first step may force expensive later steps which increases the overall cost.
+- **Counter-example setup:** Using the example from the assignment: S to B costs 1, S to C costs 2, S to D costs 2. From B, 
+reaching C costs 100 but reaching D costs 1
+- **What greedy picks:** Greedy picks B first since it is the cheapest at this point, but then must travel B to C at cost 100 to collect 
+C making the total far higher.
+- **What optimal picks:** The optimal route S to B to D to C to T costs only 4 by visiting relics in an order that avoids the expensive B to C edge.
+- **Why greedy loses:** Greedy only looks one step ahead so it can't see that picking the nearest relic now may force a very expensive edge later in the route.
 
 ### What the Algorithm Must Explore
 
 > One bullet. Must use the word "order."
 
-- _Your answer here._
+- The algorithm must consider every possible order of visiting the relic chambers because the overall minimum fuel route depends on the entire sequence not just on choosing the locally cheapest next relic.
 
 ---
 
@@ -127,29 +130,29 @@ If the distances are wrong the route planner will make decisions based on incorr
 > Variable names here must match exactly what you use in torchbearer.py.
 
 | Component | Variable name in code | Data type | Description |
-|---|---|---|---|
-| Current location | | | |
-| Relics already collected | | | |
-| Fuel cost so far | | | |
+|---|---|-----------|---|
+| Current location |current_loc | node      |The chamber the Torchbearer is currently at |
+| Relics already collected |relics_visited_order | list      |Ordered list of relics collected so far |
+| Fuel cost so far |cost_so_far | float     |Total fuel spent to reach the current state |
 
 ### Part 5b: Data Structure for Visited Relics
 
 > Fill in the table.
 
-| Property | Your answer |
-|---|---|
-| Data structure chosen | |
-| Operation: check if relic already collected | Time complexity: |
-| Operation: mark a relic as collected | Time complexity: |
-| Operation: unmark a relic (backtrack) | Time complexity: |
-| Why this structure fits | |
+| Property | Your answer           |
+|---|-----------------------|
+| Data structure chosen | Set                   |
+| Operation: check if relic already collected | Time complexity: O(1) |
+| Operation: mark a relic as collected | Time complexity:   O(1)   |
+| Operation: unmark a relic (backtrack) | Time complexity:  O(1)    |
+| Why this structure fits | A set makes it easy to track which relics are left and adding or removing during backtracking is fast                      |
 
 ### Part 5c: Worst-Case Search Space
 
 > Two bullets.
 
-- **Worst-case number of orders considered:** _Your answer (in terms of k)._
-- **Why:** _One-line justification._
+- **Worst-case number of orders considered:** k!
+- **Why:** In the worst case there is no pruning and it tries every possible ordering
 
 ---
 
@@ -159,28 +162,27 @@ If the distances are wrong the route planner will make decisions based on incorr
 
 > Three bullets.
 
-- **What is tracked:** _Your answer here._
-- **When it is used:** _Your answer here._
-- **What it allows the algorithm to skip:** _Your answer here._
+- **What is tracked:** best[0] stores the lowest total fuel cost found so far, and best[1] stores the relic order that produced it.
+- **When it is used:** at every recursive call since the lower bound is compared against best[0] before going further.
+- **What it allows the algorithm to skip:** any partial route whose optimistic lower-bound is already ≥ best[0], because even in the best case it cannot beat the current optimum.
 
 ### Part 6b: Lower Bound Estimation
 
 > Three bullets.
 
-- **What information is available at the current state:** _Your answer here._
-- **What the lower bound accounts for:** _Your answer here._
+- **What information is available at the current state:** we know cost_so_far, which relics are still in relics_remaining and the shortest-path distances in dist_table
+- **What the lower bound accounts for:** the fuel already spent, the cheapest possible leg from the current location to any remaining relic and the cheapest possible leg from any remaining relic to the exit.
 - **Why it never overestimates:** _Your answer here._
 
 ### Part 6c: Pruning Correctness
 
 > One to two bullets. Explain why pruning is safe.
 
-- _Your answer here._
+- Pruning is safe because the lower bound never overestimates so any branch it cuts cannot contain the optimal solution.
 
 ---
 
 ## References
 
-> Bullet list. If none beyond lecture notes, write that.
-
-- _Your references here._
+- https://www.geeksforgeeks.org/dsa/branch-and-bound-algorithm/
+- Lecture slides
